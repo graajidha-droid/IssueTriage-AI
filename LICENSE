@@ -1,0 +1,79 @@
+# 🎯 IssueTriage AI
+
+Predicts GitHub issue priority (low/medium/high) from issue text and metadata, 
+trained on ~3,700 real, human-labeled issues from `kubernetes/kubernetes`.
+
+![Streamlit App Demo](models/app_screenshot.png)
+
+## The Problem
+
+Large open-source projects receive hundreds of issues weekly. Maintainers spend 
+significant time manually triaging which issues need urgent attention. IssueTriage AI 
+demonstrates how a lightweight ML model can assist this process, using only issue 
+text and readily available metadata.
+
+## Key Results
+
+- **72.1% accuracy**, **0.71 macro F1** on held-out test data (727 issues)
+- **81% recall on `high` priority** — the model rarely misses a genuinely critical issue
+- Model: **LightGBM**, chosen after benchmarking against Random Forest, XGBoost, 
+  CatBoost, and Logistic Regression on this exact dataset
+
+## A Real Data Leakage Catch (worth reading)
+
+During SHAP analysis, I discovered the initial model was partly relying on GitHub bot 
+slash-commands (e.g. `/priority critical-urgent`) that maintainers type directly into 
+issue bodies — these directly echo the target label. After stripping this leakage, 
+accuracy dropped from 74.1% → 72.1%, which I consider the honest, trustworthy number. 
+Full before/after comparison in [`notebooks/eda.ipynb`](notebooks/eda.ipynb).
+
+## Architecture
+
+Data Collection (GitHub API) → Preprocessing → Feature Engineering (TF-IDF + metadata) 
+→ LightGBM (tuned via RandomizedSearchCV) → SHAP Explainability → Streamlit Deployment
+
+## Tech Stack
+
+Python · pandas · scikit-learn · LightGBM · SHAP · Streamlit · GitHub REST API
+
+## Project Structure
+[folder structure here]
+
+## Setup & Reproduction
+
+```bash
+git clone https://github.com/yourusername/issuetriage-ai
+cd issuetriage-ai
+python -m venv venv
+.\venv\Scripts\Activate.ps1        # Windows
+pip install -r requirements.txt
+
+# (Optional) Re-collect fresh data — requires a GitHub token in .env
+python src/data_collection.py
+
+python src/preprocessing.py
+python src/train.py
+python src/evaluate.py
+streamlit run app/streamlit_app.py
+```
+
+## Model Performance
+
+| Class | Precision | Recall | F1 |
+|---|---|---|---|
+| Low | 0.73 | 0.64 | 0.68 |
+| Medium | 0.81 | 0.65 | 0.72 |
+| High | 0.68 | 0.81 | 0.74 |
+
+![Confusion Matrix](models/confusion_matrix.png)
+![SHAP Summary](models/shap_summary_high.png)
+
+## What I'd Improve With More Time
+
+- Strip URLs from text features (currently `com`, `https` appear as minor tokens)
+- Expand to multiple repositories to test generalization beyond Kubernetes
+- Try lightweight sentence embeddings instead of TF-IDF for richer text signal
+
+## License
+
+MIT

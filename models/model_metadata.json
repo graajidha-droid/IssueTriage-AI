@@ -1,0 +1,16 @@
+{
+  "model_type": "LightGBM",
+  "trained_at": "2026-08-03T09:59:24.243951",
+  "test_accuracy": 0.7208,
+  "test_macro_f1": 0.71,
+  "best_params": {
+    "subsample": 0.9,
+    "num_leaves": 63,
+    "n_estimators": 100,
+    "min_child_samples": 10,
+    "max_depth": -1,
+    "learning_rate": 0.05,
+    "colsample_bytree": 0.8
+  },
+  "notes": "Fixed data leakage from GitHub bot slash-commands (/priority, /kind, /sig) in issue text before this version. Pre-fix accuracy was 0.7414, post-fix is the honest 0.7208."
+}
